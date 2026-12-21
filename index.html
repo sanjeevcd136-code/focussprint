@@ -1,0 +1,141 @@
+ <!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10b981">
+  <link rel="manifest" href="manifest.json">
+  <title>FocusSprint</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    #app-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 300px;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #1e293b;
+    }
+
+    #status {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    #task-input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    #timer {
+      font-size: 64px;
+      margin: 20px 0;
+      color: #0f172a;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    #start-btn {
+      background-color: #10b981;
+      color: white;
+    }
+
+    #reset-btn {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-card">
+    <h1>FocusSprint</h1>
+    <p id="status">Ready to Study</p>
+    <input id="task-input" type="text" placeholder="What are you studying?">
+    <h2 id="timer">25:00</h2>
+    <button id="start-btn">Start</button>
+    <button id="reset-btn">Reset</button>
+  </div>
+
+  <script>
+    let timeLeft = 1500;
+    let timerId = null;
+
+    const timerDisplay = document.getElementById("timer");
+    const statusText = document.getElementById("status");
+    const startBtn = document.getElementById("start-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function updateDisplay() {
+      let minutes = Math.floor(timeLeft / 60);
+      let seconds = timeLeft % 60;
+      if (seconds < 10) seconds = "0" + seconds;
+      timerDisplay.textContent = minutes + ":" + seconds;
+    }
+
+    startBtn.addEventListener("click", function () {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+        startBtn.textContent = "Start";
+        statusText.textContent = "Paused";
+        return;
+      }
+
+      startBtn.textContent = "Pause";
+      statusText.textContent = "Focusing...";
+
+      timerId = setInterval(function () {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          statusText.textContent = "Time's Up! Take a Break";
+          startBtn.textContent = "Start";
+          alert("Great job! Your 25-minute FocusSprint is complete!");
+        }
+      }, 1000);
+    });
+
+    resetBtn.addEventListener("click", function () {
+      clearInterval(timerId);
+      timerId = null;
+      timeLeft = 1500;
+      updateDisplay();
+      startBtn.textContent = "Start";
+      statusText.textContent = "Ready to Study";
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
+
+</body>
+</html>
